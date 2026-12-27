@@ -8,24 +8,28 @@
 <style>
 :root{color-scheme:light;--nav:#1f5563;--green:#4b8b6c;--gold:#e5b85c;--bg:#f7f9f8;--surface:#fff;--text:#221f1a;--muted:#56615c;--border:#c7d3ce;--focus:#c48600}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--nav:#1f5563;--green:#79c99b;--gold:#f2c96d;--bg:#101716;--surface:#182321;--text:#f1f5f3;--muted:#b9c6c1;--border:#465853;--focus:#f2c96d}}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(420px,100%);text-align:center}h1{margin:0;font-size:1.25rem;color:var(--nav)}p{margin:.35rem 0 1.25rem;color:var(--muted);font-size:.875rem}.choices{display:grid;gap:.75rem}.choice{display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:76px;padding:.75rem 1rem;text-align:left;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px}.choice:hover{border-color:var(--green)}.choice:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.choice img,.choice svg{width:28px;height:28px}.choice img{object-fit:contain}.choice svg{color:var(--green)}.choice strong,.choice span{display:block}.choice strong{font-size:1.05rem}.choice span{margin-top:.12rem;color:var(--muted);font-size:.82rem}.choice.selected{border:2px solid var(--gold);padding:.6875rem .9375rem}.status{min-height:1.25rem;margin:.9rem 0 0;font-weight:600;color:var(--text)}@media(max-width:300px){body{padding:16px}.choice{grid-template-columns:38px 1fr}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}main{width:min(420px,100%);text-align:center}h1{margin:0;font-size:1.25rem;color:var(--nav)}p{margin:.35rem 0 1.25rem;color:var(--muted);font-size:.875rem}.choices{display:grid;gap:.75rem}.choice{display:grid;grid-template-columns:44px 1fr;align-items:center;min-height:76px;padding:.75rem 1rem;text-align:left;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px}.choice:hover{border-color:var(--green)}.choice:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.choice img,.choice svg{width:28px;height:28px}.choice img{object-fit:contain}.choice svg{color:var(--green)}.choice strong,.choice span{display:block}.choice strong{font-size:1.05rem}.choice span{margin-top:.12rem;color:var(--muted);font-size:.82rem}.choice.selected{border:2px solid var(--gold);padding:.6875rem .9375rem}.status{min-height:1.25rem;margin:.9rem 0 0;font-weight:600;color:var(--text)}.languages:not([hidden]){display:flex;justify-content:center;gap:.5rem}.languages button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--text);font:inherit;cursor:pointer}.languages [aria-pressed=true]{font-weight:700;text-decoration:underline}@media(max-width:300px){body{padding:16px}.choice{grid-template-columns:38px 1fr}}
 </style>
 </head>
 <body>
 <main>
 <h1>Sumaq Yachay</h1>
-<p>Choose your experience</p>
+<p data-text="0">Choose your experience</p>
 <div class="choices">
 <a class="choice" id="free" href="https://leon84ych.github.io/sumaq-yachay/">
 <img src="/icons/logo_drive_2026.png" width="28" height="28" alt="" aria-hidden="true">
-<div><strong>Free</strong><span>Google Drive edition</span></div>
+<div><strong data-text="1">Free</strong><span data-text="2">Google Drive edition</span></div>
 </a>
 <a class="choice" id="premium" href="https://app.sumyac.com">
 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-<div><strong>Premium</strong><span>More features</span></div>
+<div><strong>Premium</strong><span data-text="3">More features</span></div>
 </a>
 </div>
 <p class="status" id="status" aria-live="polite"></p>
+<div class="languages" id="languages" role="group" aria-label="Language / Idioma" hidden>
+<button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+<button type="button" data-lang="es" lang="es" aria-label="Español">ES</button>
+</div>
 </main>
 <script>
 const PREMIUM_URL='https://app.sumyac.com';
@@ -33,14 +37,22 @@ const REDIRECT_DELAY_SECONDS=5;
 const premium=document.getElementById('premium');
 const status=document.getElementById('status');
 premium.href=PREMIUM_URL;
-let timer;
-function preference(){const match=document.cookie.match(/(?:^|;\s*)sy_edition=([^;]*)/);return match&&['free','premium'].includes(match[1])?match[1]:null}
-function save(value){try{document.cookie='sy_edition='+value+';Path=/;Max-Age=31536000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}}
+const texts={en:['Choose your experience','Free','Google Drive edition','More features'],es:['Elige tu experiencia','Gratis','Edición de Google Drive','Más funciones']};
+function read(name){try{const match=document.cookie.match(new RegExp('(?:^|;\\s*)'+name+'=([^;]*)'));return match?match[1]:null}catch(e){return null}}
+function save(name,value){try{document.cookie=name+'='+value+';Path=/;Max-Age=31536000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}}
+const preferred=read('sy_language');
+let lang=['en','es'].includes(preferred)?preferred:/^es(-|$)/i.test((navigator.languages&&navigator.languages[0])||navigator.language||'')?'es':'en';
+const stored=read('sy_edition'),choice=['free','premium'].includes(stored)?stored:null;
+let timer,seconds=REDIRECT_DELAY_SECONDS,paused=false;
 function cancel(){if(timer){clearInterval(timer);timer=null}}
-const choice=preference();
-if(choice){const el=document.getElementById(choice);el.classList.add('selected');let seconds=REDIRECT_DELAY_SECONDS;const label=choice==='free'?'Free':'Premium';function updateStatus(){status.textContent='Continuing to '+label+' in '+seconds+' second'+(seconds===1?'':'s')+'...'}updateStatus();timer=setInterval(()=>{seconds--;if(seconds>0)updateStatus();else{cancel();location.replace(choice==='free'?document.getElementById('free').href:premium.href)}},1000)}
-document.addEventListener('click',()=>{if(timer){cancel();status.textContent='Automatic navigation paused. Choose an edition.'}});
-document.querySelectorAll('.choice').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();cancel();save(link.id);location.href=link.href}));
+function updateStatus(){if(paused)status.textContent=lang==='es'?'Redirección pausada. Elige una edición.':'Automatic navigation paused. Choose an edition.';else if(choice){const label=choice==='free'?texts[lang][1]:'Premium';status.textContent=lang==='es'?'Continuando a '+label+' en '+seconds+' segundo'+(seconds===1?'':'s')+'...':'Continuing to '+label+' in '+seconds+' second'+(seconds===1?'':'s')+'...'}}
+function render(){document.documentElement.lang=lang;document.querySelectorAll('[data-text]').forEach(el=>el.textContent=texts[lang][el.dataset.text]);document.querySelectorAll('[data-lang]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.lang===lang));updateStatus()}
+document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>{lang=button.dataset.lang;save('sy_language',lang);render()}));
+document.getElementById('languages').hidden=false;
+render();
+if(choice){document.getElementById(choice).classList.add('selected');timer=setInterval(()=>{seconds--;if(seconds>0)updateStatus();else{cancel();location.replace(choice==='free'?document.getElementById('free').href:premium.href)}},1000)}
+document.addEventListener('click',()=>{if(timer){cancel();paused=true;updateStatus()}});
+document.querySelectorAll('.choice').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();cancel();save('sy_edition',link.id);location.href=link.href}));
 </script>
 </body>
 </html>

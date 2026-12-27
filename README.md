@@ -6,6 +6,12 @@ dependencies or runtime network resources.
 The Free choice uses the copied Drive branding asset
 [public/icons/logo_drive_2026.png](public/icons/logo_drive_2026.png).
 
+The selector defaults to Spanish when the browser's preferred language is
+Spanish, and English otherwise. The EN / ES buttons override this choice and
+save it in the `sy_language` cookie when cookies are available. Without
+JavaScript, the selector remains in English and the edition links still work.
+This setting affects only the selector, not the destination apps.
+
 Returning visitors are redirected to their saved edition after five seconds.
 Clicking anywhere stops the countdown; selecting an edition navigates immediately.
 Change `REDIRECT_DELAY_SECONDS` in the selector to adjust the delay.
