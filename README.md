@@ -6,6 +6,10 @@ dependencies or runtime network resources.
 The Free choice uses the copied Drive branding asset
 [public/icons/logo_drive_2026.png](public/icons/logo_drive_2026.png).
 
+Returning visitors are redirected to their saved edition after five seconds.
+Clicking anywhere stops the countdown; selecting an edition navigates immediately.
+Change `REDIRECT_DELAY_SECONDS` in the selector to adjust the delay.
+
 ## Deployment
 
 Deploy this directory's contents at the selector origin's root. The Free link

@@ -29,14 +29,17 @@
 </main>
 <script>
 const PREMIUM_URL='https://app.sumyac.com';
+const REDIRECT_DELAY_SECONDS=5;
 const premium=document.getElementById('premium');
+const status=document.getElementById('status');
 premium.href=PREMIUM_URL;
 let timer;
 function preference(){const match=document.cookie.match(/(?:^|;\s*)sy_edition=([^;]*)/);return match&&['free','premium'].includes(match[1])?match[1]:null}
 function save(value){try{document.cookie='sy_edition='+value+';Path=/;Max-Age=31536000;SameSite=Lax'+(location.protocol==='https:'?';Secure':'')}catch(e){}}
 function cancel(){if(timer){clearInterval(timer);timer=null}}
 const choice=preference();
-if(choice){const el=document.getElementById(choice);el.classList.add('selected');let seconds=2;const label=choice==='free'?'Free':'Premium';document.getElementById('status').textContent='Continuing to '+label+' in 2 seconds...';timer=setInterval(()=>{seconds--;if(seconds>0)document.getElementById('status').textContent='Continuing to '+label+' in '+seconds+' second'+(seconds===1?'':'s')+'...';else{cancel();location.replace(choice==='free'?document.getElementById('free').href:premium.href)}},1000)}
+if(choice){const el=document.getElementById(choice);el.classList.add('selected');let seconds=REDIRECT_DELAY_SECONDS;const label=choice==='free'?'Free':'Premium';function updateStatus(){status.textContent='Continuing to '+label+' in '+seconds+' second'+(seconds===1?'':'s')+'...'}updateStatus();timer=setInterval(()=>{seconds--;if(seconds>0)updateStatus();else{cancel();location.replace(choice==='free'?document.getElementById('free').href:premium.href)}},1000)}
+document.addEventListener('click',()=>{if(timer){cancel();status.textContent='Automatic navigation paused. Choose an edition.'}});
 document.querySelectorAll('.choice').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();cancel();save(link.id);location.href=link.href}));
 </script>
 </body>
